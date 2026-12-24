@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowbell Lane — The Lantern Night</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@500;600&family=Petit+Formal+Script&display=swap');
+html,body{margin:0;height:100%;overflow:hidden;background:#141a3a;color:#fff6e6;font-family:'Cormorant Garamond',Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:fixed;left:0;right:0;top:0;padding:9vh 24px 0;text-align:center;text-shadow:0 2px 12px #10153a}
+#text{max-width:460px;margin:auto;min-height:170px}
+p{font-family:'Petit Formal Script','Cormorant Garamond',cursive;font-size:clamp(29px,6.4vw,37px);font-weight:400;letter-spacing:0;line-height:1.28;margin:0 0 12px;opacity:0;animation:in 1.4s ease forwards;text-wrap:balance;color:#fff5e7;text-shadow:0 2px 14px #10153a}
+p+p{font-family:'Allura','Cormorant Garamond',cursive;font-size:clamp(31px,7vw,39px);font-weight:400;letter-spacing:.015em;line-height:1.16;animation-delay:1.3s;font-style:normal;color:#ffdfbf;text-shadow:0 2px 15px #ffb97835}
+#text p+p:before{content:'✧';display:block;font:16px 'DM Sans',sans-serif;letter-spacing:0;color:#f2c98d;margin:2px 0 7px;opacity:.9}
+@keyframes in{from{opacity:0;filter:blur(8px);transform:translateY(12px)}to{opacity:1;filter:none;transform:none}}
+#text.out{opacity:0;filter:blur(6px);transition:.6s}
+#acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:420px;margin:18px auto}
+button{font:600 13px 'DM Sans',sans-serif;letter-spacing:.02em;color:#fff6e6;background:#ffffff14;border:1px solid #ffd9a080;border-radius:30px;padding:13px 22px;cursor:pointer;opacity:0;animation:in .9s 2.2s forwards;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button:hover{background:#ffd9a033}
+button:focus-visible{outline:3px solid #ffd28a}
+@media(prefers-reduced-motion:reduce){p,button{animation-duration:.01s;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main><div id="text" aria-live="polite"></div><div id="acts"></div></main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),T=document.getElementById('text'),A=document.getElementById('acts');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,t=0,hold=false,power=0,mine=null,theirs=null,who='';
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+size();onresize=size;
+const snow=Array.from({length:calm?0:90},()=>[Math.random(),Math.random(),Math.random()*2+.6]);
+const stars=Array.from({length:60},()=>[Math.random(),Math.random()*.6,Math.random()*6]);
+
+function dot(a,b,r,f){x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function glow(a,b,r,al){const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,`rgba(255,190,100,${al})`);g.addColorStop(1,'rgba(255,190,100,0)');dot(a,b,r,g)}
+function lantern(a,b,s,col){glow(a,b,70*s,.55);x.fillStyle=col;x.beginPath();x.moveTo(a-17*s,b-22*s);x.quadraticCurveTo(a,b-33*s,a+17*s,b-22*s);x.lineTo(a+12*s,b+20*s);x.lineTo(a-12*s,b+20*s);x.fill();dot(a,b+17*s,4*s,'#fff3c0')}
+
+function draw(){
+ t+=.016;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141a3a');g.addColorStop(.65,'#4a3d6b');g.addColorStop(1,'#b7788a');
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ stars.forEach(s=>dot(s[0]*W,s[1]*H,1.2,`rgba(255,250,220,${.4+.4*Math.sin(t*2+s[2])})`));
+ dot(W*.84,H*.09,24,'#fff0c8');
+ // village
+ for(let i=0,n=Math.ceil(W/90)+1;i<n;i++){
+  const hx=i*90-20,h=55+(i*37%40),y=H-60-h;
+  x.fillStyle='#2b2850';x.fillRect(hx,y,66,h+10);
+  x.fillStyle='#f4ecf2';x.beginPath();x.moveTo(hx-8,y+2);x.lineTo(hx+33,y-32);x.lineTo(hx+74,y+2);x.fill();
+  glow(hx+32,y+29,30,.3);x.fillStyle='#ffd58a';x.fillRect(hx+24,y+20,17,18);
+ }
+ x.fillStyle='#f6f0f6';x.beginPath();x.ellipse(W/2,H+40,W,110,0,0,7);x.fill();
+ // Pip
+ const px=W*.22,py=H-70+(calm?0:Math.sin(t*2)*2);
+ dot(px,py,30,'#fff');dot(px,py-41,21,'#fff');
+ dot(px-6,py-45,2.5,'#2b2850');dot(px+8,py-45,2.5,'#2b2850');
+ x.fillStyle='#e88a45';x.beginPath();x.moveTo(px+1,py-40);x.lineTo(px+19,py-37);x.lineTo(px+1,py-35);x.fill();
+ x.fillStyle='#c4474a';x.fillRect(px-19,py-25,38,8);x.fillRect(px+7,py-20,8,22);x.fillRect(px-15,py-72,30,15);x.fillRect(px-21,py-60,42,5);
+ // lanterns
+ if(hold)power=Math.min(1,power+.005);
+ if(mine){mine.k=Math.min(1,mine.k+(calm?1:.0028));theirs&&(theirs.k=Math.min(1,theirs.k+(calm?1:.003)))}
+ const sway=Math.sin(t)*8;
+ if(mine){
+  const e=1-Math.pow(1-mine.k,3);
+  lantern(W/2+(W*.5-24-W/2)*e+sway,H*.72-(H*.72-H*.54)*e,1-.35*e,'#ffb45e');
+  if(theirs){const f=1-Math.pow(1-theirs.k,3);lantern(W+40+(W*.5+24-W-40)*f-sway,H*.35+(H*.54-H*.35)*f,.65,'#ff9a8a')}
+ }else if(power>0)lantern(W/2,H*.72+sway/3,.5+power,'#ffb45e');
+ snow.forEach(s=>{s[1]=(s[1]+s[2]*.0006)%1;dot(s[0]*W+Math.sin(t+s[2]*9)*14,s[1]*H,s[2],'#ffffffcc')});
+ requestAnimationFrame(draw);
+}
+draw();
+
+let wait;
+function say(lines,buttons=[]){
+ clearTimeout(wait);T.classList.add('out');A.innerHTML='';
+ wait=setTimeout(()=>{
+  T.classList.remove('out');T.innerHTML=lines.map(l=>`<p>${l}</p>`).join('');
+  buttons.forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;A.append(b)});
+ },T.innerHTML?600:0);
+}
+function start(){
+ mine=theirs=null;power=0;
+ say(['Hellooooooo, Merry Christmas.','I’m Pip, the snowman of Snowbell Lane. I look after the lanterns and the wishes they carry.'],[['Hello, Pip',secret]]);
+}
+function secret(){
+ say(['Can I tell you a little secret?','Somewhere far away, someone has been quietly wishing for something lovely to find you.'],[['Tell me…',secret2]]);
+}
+function secret2(){
+ say(['They wished for a little light to reach you,','for a reason to smile, and for your wishes to come true.'],[['And then?',secret3]]);
+}
+function secret3(){
+ say(['Well… I heard that wish.','So I followed the snow all the way here. I’m here to bring you a little piece of that magic.'],[['I’m glad you came, Pip',invite]]);
+}
+function invite(){
+ say(['I saved a lantern just for you.','Hold it close, make a wish, and let it fly.'],[['Take the lantern',fill]]);
+}
+function fill(){
+ say(['Press and hold. Think your wish into it.','Don’t say it. The lantern can hear.']);
+ wait=setTimeout(()=>{
+  say(['Press and hold. Think your wish into it.','Let go when it feels full.'],[['Hold to wish',null]]);
+  setTimeout(()=>{
+   const b=A.querySelector('button');if(!b)return;b.onclick=null;
+   const down=e=>{e.preventDefault();hold=true;b.textContent='Keep thinking of it…'};
+   const up=()=>{if(!hold)return;hold=false;if(power<.3){b.textContent='A little longer. Hold again';return}release()};
+   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);down(e)};b.onpointerup=b.onpointercancel=up;
+   b.onkeydown=e=>{if(e.key===' '||e.key==='Enter')down(e)};b.onkeyup=up;
+  },700);
+ },3800);
+}
+function release(){
+ mine={k:0};
+ say(['There it goes.','Watch it for a while. There’s no hurry.']);
+ wait=setTimeout(()=>{theirs={k:0};say(['Hey, I see another lantern.','It’s from somewhere, sent by someone named Ari.']);wait=setTimeout(end,6500)},5500);
+}
+function end(){
+ const words=[
+  ['You know something?','Though I just met you I think you are a lovely person.'],
+  ['The world is softer with you in it.','Your smile could light every window on this lane.'],
+  ['I hope every wish of yours comes true.','Especially the one you just held so close.'],
+  ['And if anyone ever gets to keep you close,','I hope they know how lucky they are.']
+ ];
+ let i=0;
+ const next=()=>{
+  const last=i===words.length-1;
+  say(words[i++],last?[]:[['Tell me more',next]]);
+  if(last) wait=setTimeout(farewell,6500);
+ };
+ next();
+}
+function farewell(){
+ say(['Well, that’s my little bit of Christmas magic delivered.','Sending you the warmest hugs, the brightest little moments, and wishing you a very, very Merry Christmas.']);
+}
+start();
+</script>
+</body>
+</html>
